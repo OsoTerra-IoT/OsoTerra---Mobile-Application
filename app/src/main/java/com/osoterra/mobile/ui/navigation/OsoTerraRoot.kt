@@ -74,6 +74,14 @@ import com.osoterra.mobile.ui.profile.ProfileScreen
 import com.osoterra.mobile.ui.settings.NotificationSettingsScreen
 import com.osoterra.mobile.ui.startup.StartupScreen
 import com.osoterra.mobile.ui.subscription.SubscriptionScreen
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import com.osoterra.mobile.notifications.AlertNotificationScheduler
+import com.osoterra.mobile.notifications.AlertNotifications
 import kotlinx.coroutines.launch
 
 private data class BottomDestination(
@@ -91,7 +99,11 @@ private val bottomDestinations = listOf(
 private val signedOutRoutes = setOf(Routes.STARTUP, Routes.LOGIN, Routes.REGISTER, Routes.FORGOT)
 
 @Composable
-fun OsoTerraRoot() {
+fun OsoTerraRoot(
+    /** La app se abrió desde una notificación de alerta (US32): ir a la pestaña Alertas. */
+    openAlertsRequested: Boolean = false,
+    onOpenAlertsHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -169,6 +181,45 @@ fun OsoTerraRoot() {
         if (!showBottomBar) return@LaunchedEffect
         pendingAlerts = (container.alertRepository.getAlerts() as? DataResult.Success)?.data?.count { !it.acknowledged } ?: 0
     }
+    // Notificaciones de alertas (US32). Al entrar con sesión se revisa al instante y, en Android 13+,
+    // se pide el permiso una vez por apertura; si se niega, las alertas siguen en la pestaña Alertas.
+    val context = LocalContext.current
+    var permissionAsked by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) AlertNotificationScheduler.checkNow(context, requireNetwork = !container.demoMode.value)
+    }
+    // Una revisión por sesión (y por escenario de prueba), no cada vez que se vuelve a una pestaña.
+    var checkedFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val signedOut = currentRoute in signedOutRoutes
+    LaunchedEffect(signedOut) { if (signedOut) checkedFor = null }
+    LaunchedEffect(showBottomBar, demoScenario) {
+        if (!showBottomBar) return@LaunchedEffect
+        val key = demoScenario?.name ?: "product"
+        if (checkedFor != key) {
+            checkedFor = key
+            AlertNotificationScheduler.checkNow(context, requireNetwork = !demoMode)
+        }
+        if (!permissionAsked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            AlertNotifications.needsPermission(context)
+        ) {
+            permissionAsked = true
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // Tocar una notificación abre la pestaña Alertas (después del login si no había sesión).
+    LaunchedEffect(openAlertsRequested, showBottomBar) {
+        if (!openAlertsRequested || !showBottomBar) return@LaunchedEffect
+        onOpenAlertsHandled()
+        if (currentRoute != Routes.ALERTS) {
+            navController.navigate(Routes.ALERTS) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     val demoChip = if (showDemoBar) DemoChipModel(demoScenario?.number) { demoSheetOpen = true } else null
 
     CompositionLocalProvider(LocalDemoChip provides demoChip) {

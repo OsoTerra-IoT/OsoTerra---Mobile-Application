@@ -49,6 +49,9 @@ import com.osoterra.mobile.domain.repository.FarmRepository
 import com.osoterra.mobile.domain.repository.NotificationPreferencesRepository
 import com.osoterra.mobile.domain.repository.PlotRepository
 import com.osoterra.mobile.domain.repository.SubscriptionRepository
+import com.osoterra.mobile.notifications.AlertNotificationScheduler
+import com.osoterra.mobile.notifications.DataStoreNotifiedAlertStore
+import com.osoterra.mobile.notifications.NotifiedAlertStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -196,6 +199,16 @@ class AppContainer(context: Context) {
     val notificationPreferencesRepository: NotificationPreferencesRepository get() = active.notificationPreferences
     val advisoryLinkRepository: AdvisoryLinkRepository get() = active.advisoryLinks
 
+    /** Alertas ya avisadas en el teléfono, por persona (US32). */
+    val notifiedAlerts: NotifiedAlertStore by lazy { DataStoreNotifiedAlertStore(appContext) }
+
+    /**
+     * Persona con sesión, para las revisiones en segundo plano: si el proceso arrancó solo por el
+     * Worker, primero recupera la sesión guardada; null si no hay sesión.
+     */
+    suspend fun signedInUser(): User? =
+        if (sessionToken == null) bootstrapSession() else sessionStore.readUser()
+
     init {
         if (demoEnabled.value) demoModeStore.scenario?.let { demoStore.load(it) }
     }
@@ -224,7 +237,10 @@ class AppContainer(context: Context) {
         demoModeStore.scenario = scenario
         demoSelected.value = scenario
         val snapshot = demoStore.load(scenario)
+        // Cada escenario vuelve a avisar sus alertas, así se puede ver la notificación en la prueba.
+        notifiedAlerts.clear(snapshot.user.id)
         demoAuth.startSession(snapshot.user)
+        AlertNotificationScheduler.checkNow(appContext, requireNetwork = false)
     }
 
     suspend fun bootstrapSession(): User? {

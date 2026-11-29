@@ -76,6 +76,7 @@ fun NotificationSettingsScreen(
     val viewModel: NotificationSettingsViewModel =
         viewModel(factory = NotificationSettingsViewModel.provideFactory(container))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val demoMode by container.demoMode.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.notif_saved)
 
@@ -110,6 +111,7 @@ fun NotificationSettingsScreen(
                 state.errorMessage != null && !state.loaded ->
                     ErrorCard(state.errorMessage!!, onRetry = viewModel::load)
                 else -> {
+                    PhoneNotificationsCard(requireNetwork = !demoMode)
                     Section(
                         title = stringResource(R.string.notif_min_severity),
                         hint = stringResource(R.string.notif_min_severity_hint),
