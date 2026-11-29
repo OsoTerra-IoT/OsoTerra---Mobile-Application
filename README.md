@@ -105,6 +105,28 @@ mediodía de ese día, porque la fecha no trae hora; si la fecha no es válida u
 se vuelve a calcular al cambiar la fecha, **el campo «Lectura del sensor» es editable** y, si el dispositivo
 no tiene lecturas, hay que escribirla. El laboratorio también se puede escribir.
 
+## Notificaciones de alertas (US32)
+
+Sin cuenta de Firebase, los avisos se generan en el teléfono con **WorkManager** (`notifications/`):
+
+- **Revisión periódica cada 15 minutos** (el mínimo de WorkManager) con la restricción
+  `NetworkType.CONNECTED`: sin señal no corre, y cuando el teléfono vuelve a conectarse WorkManager
+  la ejecuta (y la reintenta con espera exponencial si el Backend falla). Además hay una revisión
+  inmediata al abrir la app con sesión, al iniciar sesión y al cargar un escenario de prueba.
+- Cada revisión trae las alertas abiertas con el mismo `AlertRepository` de la pestaña Alertas (el asesor
+  recibe las de las parcelas de sus productores vinculados), aplica las **preferencias de notificación**
+  (nivel mínimo y canal «Notificación push») y compara con los ids ya avisados, guardados por persona en
+  DataStore. Publica una notificación por alerta nueva en el canal **«Alertas de salinidad»**, agrupadas
+  bajo un resumen si son varias, con el nivel, la parcela, la ECe y el «Qué hacer» de la tarjeta.
+  Tocarla abre la app en la pestaña Alertas.
+- **Permiso (Android 13+):** se pide `POST_NOTIFICATIONS` al entrar con sesión. Si se niega, nada se marca
+  como avisado y las alertas siguen en la pestaña Alertas; en *Perfil → Notificaciones* se puede volver a
+  pedir o abrir los ajustes del teléfono.
+- **Modo de prueba:** al cargar el escenario 3 (alerta crítica) o el 6 (alertas del asesor) aparece la
+  notificación sin red; cada carga vuelve a avisar las alertas del escenario.
+- Límite: el aviso puede tardar hasta unos 15 minutos (o más si Android ahorra batería); un aviso al
+  instante con la app cerrada necesita FCM.
+
 ## Pasos pendientes del usuario (requieren sus credenciales)
 
 Esto **no** está hecho en el código: la firma de release y Firebase necesitan secretos que solo tiene el
@@ -131,7 +153,7 @@ equipo, y el build `release` sigue sin firmar.
 
 ## Pendiente
 
-- Notificaciones push con FCM.
+- Notificaciones push instantáneas con FCM (hoy: revisión periódica con WorkManager, ver arriba).
 - Cobro de los planes de pago (Stripe): la app no cobra; el plan queda pendiente de pago.
 - Firma de release y distribución con Firebase App Distribution (pasos arriba; el build `release` no está firmado).
 - Reducir las llamadas en cascada al cargar el tablero.
