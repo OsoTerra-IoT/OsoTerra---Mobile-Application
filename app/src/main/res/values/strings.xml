@@ -411,4 +411,20 @@ Protege tu cosecha.</string>
     <string name="contingency_active_hint">El dispositivo lava el suelo con agua dulce y espera 30 minutos entre lavados.</string>
     <string name="contingency_exhausted_note">Aviso del dispositivo: se usaron los %1$d lavados y la salinidad sigue muy alta. Una persona debe actuar.</string>
     <string name="contingency_cd">Contingencia %1$s. Lavados usados %2$d de %3$d.</string>
+
+    <!-- Notificaciones del teléfono (US32) -->
+    <string name="notif_channel_alerts_name">Alertas de salinidad</string>
+    <string name="notif_channel_alerts_description">Avisos cuando la salinidad de una parcela pasa el umbral de su cultivo.</string>
+    <string name="notif_alert_title">Salinidad %1$s en %2$s</string>
+    <string name="notif_alert_summary_line">%1$s · %2$s</string>
+    <plurals name="notif_alerts_summary_title">
+        <item quantity="one">%1$d alerta de salinidad nueva</item>
+        <item quantity="many">%1$d alertas de salinidad nuevas</item>
+        <item quantity="other">%1$d alertas de salinidad nuevas</item>
+    </plurals>
+    <string name="notif_phone_title">Avisos en el teléfono</string>
+    <string name="notif_phone_on">Recibirás las alertas en el teléfono aunque la app esté cerrada. Sin conexión, la alerta queda en la pestaña Alertas y el aviso llega al volver la señal.</string>
+    <string name="notif_phone_off">Las notificaciones de OsoTerra están apagadas en este teléfono. Las alertas siguen apareciendo en la pestaña Alertas.</string>
+    <string name="notif_phone_allow">Activar notificaciones</string>
+    <string name="notif_phone_settings">Abrir ajustes del teléfono</string>
 </resources>

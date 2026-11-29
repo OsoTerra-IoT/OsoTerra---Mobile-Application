@@ -395,4 +395,19 @@ Protect your harvest.</string>
     <string name="contingency_active_hint">The device flushes the soil with fresh water and waits 30 minutes between flushes.</string>
     <string name="contingency_exhausted_note">Device notice: all %1$d flushes were used and salinity is still very high. A person must act.</string>
     <string name="contingency_cd">Contingency %1$s. Flushes used %2$d of %3$d.</string>
+
+    <!-- Phone notifications (US32) -->
+    <string name="notif_channel_alerts_name">Salinity alerts</string>
+    <string name="notif_channel_alerts_description">Notices when the salinity of a plot goes above its crop threshold.</string>
+    <string name="notif_alert_title">%1$s salinity in %2$s</string>
+    <string name="notif_alert_summary_line">%1$s · %2$s</string>
+    <plurals name="notif_alerts_summary_title">
+        <item quantity="one">%1$d new salinity alert</item>
+        <item quantity="other">%1$d new salinity alerts</item>
+    </plurals>
+    <string name="notif_phone_title">Phone notifications</string>
+    <string name="notif_phone_on">You will get alerts on your phone even when the app is closed. Without connection, the alert stays in the Alerts tab and the notice arrives when the signal is back.</string>
+    <string name="notif_phone_off">OsoTerra notifications are turned off on this phone. Alerts still show up in the Alerts tab.</string>
+    <string name="notif_phone_allow">Turn on notifications</string>
+    <string name="notif_phone_settings">Open phone settings</string>
 </resources>
