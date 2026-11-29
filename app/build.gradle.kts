@@ -90,6 +90,9 @@ dependencies {
     // DataStore (token / preferencias)
     implementation(libs.androidx.datastore.preferences)
 
+    // WorkManager (revisión periódica de alertas para las notificaciones, US32)
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Networking (RESTful API — capa lista, hoy detrás de repos mock)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization.converter)
